@@ -7,6 +7,7 @@ internal sealed class AppSettings
     public double Sensitivity { get; set; } = 1.0;
     public double Threshold { get; set; } = 8.0;
     public bool ReverseVertical { get; set; }
+    public bool ReverseHorizontal { get; set; }
     public bool StartWithWindows { get; set; }
 
     public AppSettings Clone()
@@ -18,6 +19,7 @@ internal sealed class AppSettings
             Sensitivity = Sensitivity,
             Threshold = Threshold,
             ReverseVertical = ReverseVertical,
+            ReverseHorizontal = ReverseHorizontal,
             StartWithWindows = StartWithWindows
         };
     }

@@ -12,6 +12,7 @@ internal sealed class SettingsForm : Form
     private readonly NumericUpDown _sensitivityInput = new();
     private readonly NumericUpDown _thresholdInput = new();
     private readonly CheckBox _reverseCheckBox = new();
+    private readonly CheckBox _reverseHorizontalCheckBox = new();
     private readonly CheckBox _startupCheckBox = new();
     private readonly ToolTip _toolTip = new()
     {
@@ -39,7 +40,7 @@ internal sealed class SettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(480, 260);
+        ClientSize = new Size(480, 300);
         AutoScaleMode = AutoScaleMode.Dpi;
 
         Controls.Add(BuildLayout());
@@ -55,11 +56,12 @@ internal sealed class SettingsForm : Form
             Dock = DockStyle.Fill,
             Padding = new Padding(16),
             ColumnCount = 2,
-            RowCount = 6
+            RowCount = 7
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
@@ -79,6 +81,7 @@ internal sealed class SettingsForm : Form
         ConfigureNumber(_thresholdInput, 1M, 200M, 1M, 0);
 
         _reverseCheckBox.Text = "\u7e26\u30b9\u30af\u30ed\u30fc\u30eb\u53cd\u8ee2";
+        _reverseHorizontalCheckBox.Text = "\u6a2a\u30b9\u30af\u30ed\u30fc\u30eb\u53cd\u8ee2";
         _startupCheckBox.Text = "\u30b5\u30a4\u30f3\u30a4\u30f3\u6642\u306b\u81ea\u52d5\u8d77\u52d5\u3059\u308b";
 
         root.Controls.Add(CreateLabelWithInfo(
@@ -99,8 +102,12 @@ internal sealed class SettingsForm : Form
             "\u30c1\u30a7\u30c3\u30af\u3059\u308b\u3068\u3001\u4e0a\u4e0b\u79fb\u52d5\u306b\u5bfe\u3059\u308b\u30b9\u30af\u30ed\u30fc\u30eb\u65b9\u5411\u3092\u53cd\u8ee2\u3057\u307e\u3059\u3002\u30c8\u30e9\u30c3\u30af\u30dc\u30fc\u30eb\u306e\u611f\u899a\u306b\u5408\u308f\u305b\u3066\u8abf\u6574\u3057\u3066\u304f\u3060\u3055\u3044\u3002"), 1, 3);
         root.Controls.Add(new Label(), 0, 4);
         root.Controls.Add(CreateCheckBoxWithInfo(
+            _reverseHorizontalCheckBox,
+            "\u30c1\u30a7\u30c3\u30af\u3059\u308b\u3068\u3001\u5de6\u53f3\u79fb\u52d5\u306b\u5bfe\u3059\u308b\u6a2a\u30b9\u30af\u30ed\u30fc\u30eb\u65b9\u5411\u3092\u53cd\u8ee2\u3057\u307e\u3059\u3002\u30a2\u30d7\u30ea\u306b\u3088\u3063\u3066\u6a2a\u30b9\u30af\u30ed\u30fc\u30eb\u65b9\u5411\u306e\u611f\u899a\u304c\u7570\u306a\u308b\u5834\u5408\u304c\u3042\u308a\u307e\u3059\u3002"), 1, 4);
+        root.Controls.Add(new Label(), 0, 5);
+        root.Controls.Add(CreateCheckBoxWithInfo(
             _startupCheckBox,
-            "\u30c1\u30a7\u30c3\u30af\u3059\u308b\u3068\u3001\u6b21\u56de\u4ee5\u964d Windows \u306b\u30b5\u30a4\u30f3\u30a4\u30f3\u3057\u305f\u3068\u304d\u81ea\u52d5\u3067 GlideShifter \u3092\u8d77\u52d5\u3057\u307e\u3059\u3002\u73fe\u5728\u306e\u30e6\u30fc\u30b6\u30fc\u306e\u307f\u306b\u9069\u7528\u3055\u308c\u307e\u3059\u3002"), 1, 4);
+            "\u30c1\u30a7\u30c3\u30af\u3059\u308b\u3068\u3001\u6b21\u56de\u4ee5\u964d Windows \u306b\u30b5\u30a4\u30f3\u30a4\u30f3\u3057\u305f\u3068\u304d\u81ea\u52d5\u3067 GlideShifter \u3092\u8d77\u52d5\u3057\u307e\u3059\u3002\u73fe\u5728\u306e\u30e6\u30fc\u30b6\u30fc\u306e\u307f\u306b\u9069\u7528\u3055\u308c\u307e\u3059\u3002"), 1, 5);
 
         var buttons = new FlowLayoutPanel
         {
@@ -119,7 +126,7 @@ internal sealed class SettingsForm : Form
         buttons.Controls.Add(resetButton);
 
         root.SetColumnSpan(buttons, 2);
-        root.Controls.Add(buttons, 0, 5);
+        root.Controls.Add(buttons, 0, 6);
         AcceptButton = saveButton;
         CancelButton = cancelButton;
 
@@ -142,6 +149,7 @@ internal sealed class SettingsForm : Form
         _sensitivityInput.Value = (decimal)_workingSettings.Sensitivity;
         _thresholdInput.Value = (decimal)_workingSettings.Threshold;
         _reverseCheckBox.Checked = _workingSettings.ReverseVertical;
+        _reverseHorizontalCheckBox.Checked = _workingSettings.ReverseHorizontal;
         _startupCheckBox.Checked = _workingSettings.StartWithWindows;
     }
 
@@ -165,6 +173,7 @@ internal sealed class SettingsForm : Form
             _workingSettings.Sensitivity = (double)_sensitivityInput.Value;
             _workingSettings.Threshold = (double)_thresholdInput.Value;
             _workingSettings.ReverseVertical = _reverseCheckBox.Checked;
+            _workingSettings.ReverseHorizontal = _reverseHorizontalCheckBox.Checked;
             _workingSettings.StartWithWindows = _startupCheckBox.Checked;
             _workingSettings.Normalize();
             _startupService.SetEnabled(_workingSettings.StartWithWindows);

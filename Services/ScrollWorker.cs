@@ -9,8 +9,10 @@ internal sealed class ScrollWorker : IDisposable
     private const int MaxWheelStepsPerTick = 4;
     private readonly object _settingsLock = new();
     private readonly Thread _thread;
-    private readonly ScrollConverter _converter = new();
+    private readonly ScrollConverter _verticalConverter = new();
+    private readonly ScrollConverter _horizontalConverter = new();
     private AppSettings _settings;
+    private long _pendingDeltaX;
     private long _pendingDeltaY;
     private volatile bool _active;
     private volatile bool _disposed;
@@ -45,10 +47,23 @@ internal sealed class ScrollWorker : IDisposable
         }
     }
 
-    public void AddDeltaY(int deltaY)
+    public void AddDelta(int deltaX, int deltaY)
     {
-        if (!_active || deltaY == 0)
+        if (!_active)
         {
+            return;
+        }
+
+        var absX = Math.Abs(deltaX);
+        var absY = Math.Abs(deltaY);
+        if (absX == 0 && absY == 0)
+        {
+            return;
+        }
+
+        if (absX > absY)
+        {
+            Interlocked.Add(ref _pendingDeltaX, deltaX);
             return;
         }
 
@@ -57,8 +72,10 @@ internal sealed class ScrollWorker : IDisposable
 
     public void Reset()
     {
+        Interlocked.Exchange(ref _pendingDeltaX, 0);
         Interlocked.Exchange(ref _pendingDeltaY, 0);
-        _converter.Reset();
+        _verticalConverter.Reset();
+        _horizontalConverter.Reset();
     }
 
     public void Dispose()
@@ -81,8 +98,9 @@ internal sealed class ScrollWorker : IDisposable
                 continue;
             }
 
+            var deltaX = Interlocked.Exchange(ref _pendingDeltaX, 0);
             var deltaY = Interlocked.Exchange(ref _pendingDeltaY, 0);
-            if (deltaY == 0)
+            if (deltaX == 0 && deltaY == 0)
             {
                 continue;
             }
@@ -93,13 +111,28 @@ internal sealed class ScrollWorker : IDisposable
                 snapshot = _settings.Clone();
             }
 
-            _converter.ProcessVerticalMovement(
-                ClampToInt(deltaY),
-                snapshot.Sensitivity,
-                snapshot.Threshold,
-                snapshot.ReverseVertical,
-                NativeMethods.TrySendVerticalWheel,
-                MaxWheelStepsPerTick);
+            if (Math.Abs(deltaX) > Math.Abs(deltaY))
+            {
+                _verticalConverter.Reset();
+                _horizontalConverter.ProcessHorizontalMovement(
+                    ClampToInt(deltaX),
+                    snapshot.Sensitivity,
+                    snapshot.Threshold,
+                    snapshot.ReverseHorizontal,
+                    NativeMethods.TrySendHorizontalWheel,
+                    MaxWheelStepsPerTick);
+            }
+            else
+            {
+                _horizontalConverter.Reset();
+                _verticalConverter.ProcessVerticalMovement(
+                    ClampToInt(deltaY),
+                    snapshot.Sensitivity,
+                    snapshot.Threshold,
+                    snapshot.ReverseVertical,
+                    NativeMethods.TrySendVerticalWheel,
+                    MaxWheelStepsPerTick);
+            }
         }
     }
 

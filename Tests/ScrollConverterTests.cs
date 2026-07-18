@@ -59,6 +59,43 @@ public sealed class ScrollConverterTests
     }
 
     [Fact]
+    public void ConvertsHorizontalMovement()
+    {
+        var converter = new ScrollConverter();
+        var sent = new List<int>();
+
+        var result = converter.ProcessHorizontalMovement(8, 1.0, 8.0, false, value => Add(sent, value));
+
+        Assert.Equal(1, result);
+        Assert.Equal(new[] { 120 }, sent);
+    }
+
+    [Fact]
+    public void ReversesHorizontalDirection()
+    {
+        var converter = new ScrollConverter();
+        var sent = new List<int>();
+
+        var result = converter.ProcessHorizontalMovement(8, 1.0, 8.0, true, value => Add(sent, value));
+
+        Assert.Equal(-1, result);
+        Assert.Equal(new[] { -120 }, sent);
+    }
+
+    [Fact]
+    public void HorizontalAndVerticalConvertersKeepSeparateAccumulators()
+    {
+        var vertical = new ScrollConverter();
+        var horizontal = new ScrollConverter();
+
+        vertical.ProcessVerticalMovement(4, 1.0, 8.0, false, _ => true);
+        horizontal.ProcessHorizontalMovement(3, 1.0, 8.0, false, _ => true);
+
+        Assert.Equal(4, vertical.Accumulator);
+        Assert.Equal(3, horizontal.Accumulator);
+    }
+
+    [Fact]
     public void ResetClearsAccumulator()
     {
         var converter = new ScrollConverter();
