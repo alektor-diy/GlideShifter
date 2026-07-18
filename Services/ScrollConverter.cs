@@ -21,12 +21,35 @@ internal sealed class ScrollConverter
         Func<int, bool> sendWheel,
         int maxSteps = 6)
     {
-        if (deltaY == 0 || sensitivity <= 0 || threshold <= 0)
+        return ProcessMovement(deltaY, sensitivity, threshold, reverseVertical, sendWheel, -1, maxSteps);
+    }
+
+    public int ProcessHorizontalMovement(
+        int deltaX,
+        double sensitivity,
+        double threshold,
+        bool reverseHorizontal,
+        Func<int, bool> sendWheel,
+        int maxSteps = 6)
+    {
+        return ProcessMovement(deltaX, sensitivity, threshold, reverseHorizontal, sendWheel, 1, maxSteps);
+    }
+
+    private int ProcessMovement(
+        int delta,
+        double sensitivity,
+        double threshold,
+        bool reverse,
+        Func<int, bool> sendWheel,
+        int wheelSign,
+        int maxSteps)
+    {
+        if (delta == 0 || sensitivity <= 0 || threshold <= 0)
         {
             return 0;
         }
 
-        _accumulator += deltaY * sensitivity;
+        _accumulator += delta * sensitivity;
         var steps = (int)(Math.Abs(_accumulator) / threshold);
         steps = Math.Min(steps, Math.Max(1, maxSteps));
         if (steps == 0)
@@ -37,8 +60,8 @@ internal sealed class ScrollConverter
         var direction = Math.Sign(_accumulator);
         _accumulator -= direction * steps * threshold;
 
-        var wheelDirection = direction > 0 ? -1 : 1;
-        if (reverseVertical)
+        var wheelDirection = direction * wheelSign;
+        if (reverse)
         {
             wheelDirection *= -1;
         }

@@ -44,6 +44,7 @@ internal static class NativeMethods
     internal const int INPUT_MOUSE = 0;
     internal const int INPUT_KEYBOARD = 1;
     internal const int MOUSEEVENTF_WHEEL = 0x0800;
+    internal const int MOUSEEVENTF_HWHEEL = 0x01000;
     internal const int KEYEVENTF_KEYUP = 0x0002;
     internal const int LLKHF_LOWER_IL_INJECTED = 0x00000002;
     internal const int LLKHF_INJECTED = 0x00000010;
@@ -110,6 +111,28 @@ internal static class NativeMethods
                     {
                         mouseData = wheelDelta,
                         dwFlags = MOUSEEVENTF_WHEEL
+                    }
+                }
+            }
+        };
+
+        var sent = SendInput(1, inputs, Marshal.SizeOf<INPUT>());
+        return sent == 1;
+    }
+
+    internal static bool TrySendHorizontalWheel(int wheelDelta)
+    {
+        var inputs = new[]
+        {
+            new INPUT
+            {
+                type = INPUT_MOUSE,
+                U = new InputUnion
+                {
+                    mi = new MOUSEINPUT
+                    {
+                        mouseData = wheelDelta,
+                        dwFlags = MOUSEEVENTF_HWHEEL
                     }
                 }
             }

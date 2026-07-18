@@ -165,7 +165,7 @@ internal sealed class AppContext : ApplicationContext
             _scrollModeUsedForScroll = true;
         }
 
-        _scrollWorker.AddDeltaY(e.DeltaY);
+        _scrollWorker.AddDelta(e.DeltaX, e.DeltaY);
         return true;
     }
 
@@ -313,7 +313,7 @@ internal sealed class AppContext : ApplicationContext
     private void ShowAbout()
     {
         MessageBox.Show(
-            "GlideShifter 0.3.10\n\n\u6307\u5b9a\u30ad\u30fc\u3092\u62bc\u3057\u3066\u3044\u308b\u9593\u3060\u3051\u30de\u30a6\u30b9\u79fb\u52d5\u3092\u7e26\u30b9\u30af\u30ed\u30fc\u30eb\u306b\u5909\u63db\u3057\u307e\u3059\u3002",
+            "GlideShifter 0.4.0\n\n\u6307\u5b9a\u30ad\u30fc\u3092\u62bc\u3057\u3066\u3044\u308b\u9593\u3060\u3051\u30de\u30a6\u30b9\u79fb\u52d5\u3092\u30b9\u30af\u30ed\u30fc\u30eb\u306b\u5909\u63db\u3057\u307e\u3059\u3002",
             "\u30d0\u30fc\u30b8\u30e7\u30f3\u60c5\u5831",
             MessageBoxButtons.OK,
             MessageBoxIcon.Information);
