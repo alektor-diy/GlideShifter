@@ -23,7 +23,7 @@ internal sealed class KeyCaptureDialog : Form
         ClientSize = new Size(340, 140);
         KeyPreview = true;
 
-        _messageLabel.Text = "\u767b\u9332\u3059\u308b\u30ad\u30fc\u3092\u62bc\u3057\u3066\u304f\u3060\u3055\u3044\u3002\nWindows \u30ad\u30fc\u5358\u4f53\u306f\u767b\u9332\u3067\u304d\u307e\u305b\u3093\u3002";
+        _messageLabel.Text = "\u767b\u9332\u3059\u308b\u30ad\u30fc\u3092\u62bc\u3057\u3066\u304f\u3060\u3055\u3044\u3002\nF13 \uff5e F24 \u3092\u63a8\u5968\u3057\u307e\u3059\u3002";
         _messageLabel.Dock = DockStyle.Fill;
         _messageLabel.TextAlign = ContentAlignment.MiddleCenter;
 
@@ -95,9 +95,16 @@ internal sealed class KeyCaptureDialog : Form
             return;
         }
 
-        if (virtualKeyCode is NativeMethods.VK_LWIN or NativeMethods.VK_RWIN)
+        if (ScrollKeyPolicy.IsProhibited(virtualKeyCode))
         {
-            _messageLabel.Text = "Windows \u30ad\u30fc\u5358\u4f53\u306f\u767b\u9332\u3067\u304d\u307e\u305b\u3093\u3002\u5225\u306e\u30ad\u30fc\u3092\u62bc\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
+            _messageLabel.Text = $"{KeyName.FromVirtualKey(virtualKeyCode)} \u306f\u767b\u9332\u3067\u304d\u307e\u305b\u3093\u3002\nCtrl / Shift / Alt / Windows / Esc \u4ee5\u5916\u306e\u30ad\u30fc\u3092\u62bc\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
+            System.Media.SystemSounds.Beep.Play();
+            return;
+        }
+
+        if (ScrollKeyPolicy.NeedsCaution(virtualKeyCode) && !ConfirmCautionKey(virtualKeyCode))
+        {
+            _messageLabel.Text = "\u5225\u306e\u30ad\u30fc\u3092\u62bc\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
             return;
         }
 
@@ -106,5 +113,29 @@ internal sealed class KeyCaptureDialog : Form
         _messageLabel.Text = $"\u767b\u9332: {KeyName.FromVirtualKey(virtualKeyCode)}";
         DialogResult = DialogResult.OK;
         Close();
+    }
+
+    private bool ConfirmCautionKey(int virtualKeyCode)
+    {
+        var keyName = KeyName.FromVirtualKey(virtualKeyCode);
+        _keyboardHook.KeyEvent -= OnHookKeyEvent;
+        try
+        {
+            var result = MessageBox.Show(
+                $"{keyName} \u306f\u3001\u6587\u5b57\u5165\u529b\u3001IME \u5165\u529b\u3001\u30b7\u30e7\u30fc\u30c8\u30ab\u30c3\u30c8\u3001\u753b\u9762\u64cd\u4f5c\u306a\u3069\u3068\u885d\u7a81\u3059\u308b\u53ef\u80fd\u6027\u304c\u3042\u308a\u307e\u3059\u3002\n\n\u6587\u5b57\u30fb\u6570\u5b57\u30fb\u8a18\u53f7\u30ad\u30fc\u306f\u3001\u9ad8\u901f\u30bf\u30a4\u30d4\u30f3\u30b0\u4e2d\u306b\u5165\u529b\u9806\u304c\u524d\u5f8c\u3059\u308b\u5834\u5408\u304c\u3042\u308a\u307e\u3059\u3002\n\u30b9\u30af\u30ed\u30fc\u30eb\u30e2\u30fc\u30c9\u30ad\u30fc\u306b\u306f F13 \uff5e F24 \u3092\u63a8\u5968\u3057\u307e\u3059\u3002\n\n\u3053\u306e\u30ad\u30fc\u3092\u767b\u9332\u3057\u307e\u3059\u304b\uff1f",
+                "GlideShifter",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2);
+
+            return result == DialogResult.Yes;
+        }
+        finally
+        {
+            if (!_completed && !IsDisposed)
+            {
+                _keyboardHook.KeyEvent += OnHookKeyEvent;
+            }
+        }
     }
 }

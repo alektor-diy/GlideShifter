@@ -11,9 +11,11 @@ TestResults/
 publish/
 publish-fixed/
 publish-v*/
+releases/
 GlideShifter-fixed.exe
 GlideShifter-v*.exe
 .dotnet/
+.dotnet_sdk/
 .dotnet_home/
 .nuget/
 dotnet-install.ps1

@@ -7,12 +7,12 @@ GlideShifter は、指定したキーボードキーを押している間だけ�
 現在の安定版 exe:
 
 ```text
-GlideShifter-v0.3.8.exe
+GlideShifter-v0.3.10.exe
 ```
 
 ## 使い方
 
-GitHub の Releases ページから最新版の `GlideShifter-v0.3.8.exe` をダウンロードして起動してください。
+GitHub の Releases ページから最新版の `GlideShifter-v0.3.10.exe` をダウンロードして起動してください。
 
 起動するとメインウィンドウは表示されず、タスクトレイに常駐します。設定や終了はタスクトレイアイコンのメニューから操作できます。
 
@@ -42,7 +42,9 @@ dotnet test Tests\GlideShifter.Tests.csproj
 
 exe ファイルは GitHub の通常コミットには含めず、GitHub Releases の添付ファイルとして配布します。
 
-利用者は Releases ページで最新版を開き、Assets から `GlideShifter-v0.3.8.exe` をダウンロードしてください。
+利用者は Releases ページで最新版を開き、Assets から `GlideShifter-v0.3.10.exe` をダウンロードしてください。
+
+ローカルで発行した exe は、履歴として `releases/` フォルダーに保存します。このフォルダーは GitHub には push しません。
 
 ## 単一 exe の作成
 
@@ -84,6 +86,39 @@ bin\Release\net8.0-windows\win-x64\publish\
 ```text
 %LOCALAPPDATA%\GlideShifter\logs\GlideShifter.log
 ```
+
+## スクロールモードキーの制限
+
+スクロールモードキーには `F13` ～ `F24` を推奨します。
+
+これらのキーは通常の文字入力や一般的なショートカットと衝突しにくく、キーボードリマップ、マウス、トラックボールの設定ソフトから割り当てやすいためです。
+
+次のキーは、ショートカットや OS 操作と衝突しやすいため登録できません。
+
+- `Ctrl`
+- `Shift`
+- `Alt`
+- `Windows`
+- `Esc`
+
+次のキーは登録できますが、文字入力、画面操作、ショートカット、ロック状態などと衝突する可能性があるため、登録時に注意を表示します。
+
+文字、数字、記号キーは特に注意が必要です。短押し入力はキーを離したあとに再送するため、高速タイピングや IME 入力中に文字順が前後する場合があります。
+
+- 文字キー
+- 数字キー
+- 記号キー
+- `Caps Lock`
+- `Num Lock`
+- `Scroll Lock`
+- `Print Screen`
+- `Pause`
+- `Tab`
+- `Enter`
+- `Space`
+- `Backspace`
+- `Delete`
+- 矢印キー
 
 ## セキュリティとプライバシー
 
